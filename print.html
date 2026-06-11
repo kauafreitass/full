@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Impressão de Produtos – Envios Full</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { font-size: 14px; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      line-height: 1.45;
+    }
+
+    /* ════════ SCREEN-ONLY HEADER ════════ */
+    .header-bar {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 28px;
+      background: linear-gradient(135deg, #FFE600 0%, #FFC800 100%);
+      border-bottom: 2px solid rgba(0,0,0,.06);
+    }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .header-left svg { flex-shrink: 0; }
+    .header-left h1 { font-size: 17px; font-weight: 700; color: #2D3277; }
+    .header-left .sub { font-size: 12px; color: #555; font-weight: 500; margin-top: 1px; }
+    .btn-print {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 9px 22px;
+      background: linear-gradient(135deg, #3483FA, #2968c8);
+      color: #fff; border: none; border-radius: 6px;
+      font: 600 13px/1 'Inter', sans-serif;
+      cursor: pointer; transition: .2s;
+    }
+    .btn-print:hover { filter: brightness(1.08); box-shadow: 0 4px 14px rgba(52,131,250,.35); }
+
+    /* ════════ LOADING ════════ */
+    .loading {
+      display: flex; align-items: center; justify-content: center;
+      height: 60vh; gap: 12px; font-size: 15px; color: #888;
+    }
+    .loading .spinner {
+      width: 22px; height: 22px;
+      border: 3px solid #e0e0e0; border-top-color: #3483FA;
+      border-radius: 50%; animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ════════ CARDS CONTAINER ════════ */
+    .cards-wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ════════ PRODUCT CARD ════════ */
+    .product-card {
+      position: relative;
+      background: #fff;
+      border: 1px solid #e2e2e2;
+      border-radius: 8px;
+      overflow: visible;
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+    }
+
+    .card-index {
+      position: absolute; top: -8px; left: 8px;
+      background: #3483FA; color: #fff;
+      font-size: 14px; font-weight: 700;
+      min-width: 26px; text-align: center;
+      padding: 4px 10px; border-radius: 12px;
+      box-shadow: 0 1px 4px rgba(52,131,250,.25);
+    }
+
+    .card-body {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 14px 14px 12px 14px;
+    }
+
+    .card-left {
+      display: flex; align-items: flex-start; gap: 14px; flex: 1; min-width: 0;
+    }
+
+    .card-img-container {
+      flex-shrink: 0; width: 60px; height: 60px;
+      border-radius: 6px; overflow: hidden;
+      background: #f7f7f7; border: 1px solid #eee;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .card-img { width: 100%; height: 100%; object-fit: cover; }
+    .card-img-empty { font-size: 26px; opacity: .5; }
+
+    .card-details { flex: 1; min-width: 0; }
+
+    .card-title {
+      font-size: 12.5px; font-weight: 600; color: #1a1a2e;
+      line-height: 1.35; margin-bottom: 2px;
+      word-break: break-word;
+    }
+
+    .card-item-id {
+      display: inline-block;
+      font-size: 10px; color: #888; font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .card-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+
+    .id-chip {
+      display: inline-flex; align-items: center;
+      font-size: 11.5px; border-radius: 4px; overflow: hidden;
+      border: 1px solid #e8e8e8;
+    }
+    .id-label {
+      background: #f0f0f0; color: #555; font-weight: 600;
+      padding: 2px 6px; font-size: 11px;
+    }
+    .id-value {
+      padding: 2px 6px; color: #333; font-size: 12px; font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-footer {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 10px; font-weight: 700;
+      padding: 2px 8px; border-radius: 3px; letter-spacing: .4px;
+    }
+    .badge-sku  { background: #f3e5f5; color: #6a1b9a; font-family: 'Inter', sans-serif; font-size: 12.5px; letter-spacing: 0.2px; font-weight: 700; padding: 3px 8px; border-radius: 4px; }
+
+    .qty-big {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 6px;
+      padding: 6px 14px; min-width: 60px;
+    }
+    .qty-big-label { font-size: 10px; color: #777; font-weight: 600; text-transform: uppercase; margin-bottom: 2px; }
+    .qty-big-value { font-size: 22px; color: #1a1a2e; font-weight: 800; line-height: 1; }
+
+    .status-chip {
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: 10px; font-weight: 600;
+      padding: 1px 6px; border-radius: 3px;
+    }
+    .status-ok { background: #e8f5e9; color: #2e7d32; }
+    .status-pending { background: #fff3e0; color: #e65100; }
+
+    /* ════════ PRINTABLE HEADER ════════ */
+    .doc-header {
+      display: none; /* hidden on screen by default, but let's show it so user sees what will print */
+      max-width: 860px; margin: 0 auto;
+      padding: 20px 24px 0;
+      font-family: 'Inter', sans-serif;
+    }
+    .doc-header h2 { font-size: 18px; color: #1a1a2e; margin-bottom: 8px; }
+    .doc-header .doc-info { display: flex; gap: 20px; flex-wrap: wrap; font-size: 12px; color: #444; }
+    .doc-header .doc-info span { background: #e8e8e8; padding: 4px 8px; border-radius: 4px; font-weight: 500; }
+    .doc-header .doc-info span strong { color: #111; }
+
+    /* ════════ PRINT MEDIA ════════ */
+    @media print {
+      .header-bar { display: none !important; }
+
+      .doc-header {
+        display: block !important;
+        padding: 0 0 10px 0 !important;
+        margin-bottom: 10px !important;
+        border-bottom: 1px solid #ccc;
+      }
+
+      html { font-size: 13px; }
+
+      body {
+        background: #fff !important;
+        padding: 0 !important; margin: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+      }
+
+      .cards-wrap {
+        max-width: 100% !important;
+        padding: 4mm 6mm !important;
+        gap: 3mm !important;
+      }
+
+      .product-card {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        border: 1px solid #ccc !important;
+        border-radius: 5px !important;
+        box-shadow: none !important;
+        margin-bottom: 1mm;
+        overflow: visible !important;
+      }
+
+      .card-index,
+      .badge, .badge-sku,
+      .id-label, .qty-big, .qty-big-label, .qty-big-value,
+      .doc-header .doc-info span {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      @page {
+        size: A4 portrait;
+        margin: 8mm 10mm;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header-bar">
+    <div class="header-left">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+        <rect width="24" height="24" rx="6" fill="#FFE600"/>
+        <path d="M12 6C9.5 6 7.5 8 7.5 10.5C7.5 13 9 14.5 12 18C15 14.5 16.5 13 16.5 10.5C16.5 8 14.5 6 12 6Z" fill="#2D3277"/>
+      </svg>
+      <div>
+        <h1>Impressão de Produtos</h1>
+        <span class="sub" id="product-count">Carregando...</span>
+      </div>
+    </div>
+    <button class="btn-print" id="btn-print-page" disabled>
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M4 1h8v3H4V1zm-1 4a2 2 0 0 0-2 2v4h3v3h8v-3h3V7a2 2 0 0 0-2-2H3zm1 6H3V9h1v2zm7 2H5v-3h6v3zm2-4a1 1 0 1 1 0-2 1 1 0 0 1 0 2z" fill="currentColor"/></svg>
+      Imprimir
+    </button>
+  </div>
+
+  <div id="print-header" class="doc-header" style="display:block;"></div>
+
+  <div id="content-area">
+    <div class="loading">
+      <div class="spinner"></div>
+      <span>Carregando produtos...</span>
+    </div>
+  </div>
+
+  <script src="print.js"></script>
+</body>
+</html>

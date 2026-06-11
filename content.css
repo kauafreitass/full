@@ -1,0 +1,39 @@
+/* ============================================
+   ML Full - Content Script Styles
+   Adds floating print button on the page
+   ============================================ */
+
+#ml-full-print-fab {
+  position: fixed;
+  bottom: 24px;
+  right: 80px;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: linear-gradient(135deg, #3483FA 0%, #2968c8 100%);
+  color: #fff;
+  border: none;
+  border-radius: 50px;
+  font-family: 'Proxima Nova', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(52, 131, 250, 0.4);
+  transition: all 0.25s ease;
+}
+
+#ml-full-print-fab:hover {
+  background: linear-gradient(135deg, #2968c8 0%, #1a4fa0 100%);
+  box-shadow: 0 6px 24px rgba(52, 131, 250, 0.5);
+  transform: translateY(-2px);
+}
+
+#ml-full-print-fab:active {
+  transform: translateY(0);
+}
+
+#ml-full-print-fab svg {
+  flex-shrink: 0;
+}

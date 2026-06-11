@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ML Full - Impressão</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <div class="popup-header">
+      <div class="logo-area">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="24" height="24" rx="6" fill="#FFE600"/>
+          <path d="M12 6C9.5 6 7.5 8 7.5 10.5C7.5 13 9 14.5 12 18C15 14.5 16.5 13 16.5 10.5C16.5 8 14.5 6 12 6Z" fill="#2D3277"/>
+        </svg>
+        <h1>ML Full - Impressão</h1>
+      </div>
+      <p class="subtitle">Selecione os produtos para impressão</p>
+    </div>
+
+    <div id="status-container" class="status-container">
+      <div id="status-message" class="status-message status-loading">
+        <div class="spinner"></div>
+        <span>Verificando página...</span>
+      </div>
+    </div>
+
+    <div id="product-list" class="product-list" style="display:none;">
+      <div class="select-all-bar">
+        <label class="checkbox-label">
+          <input type="checkbox" id="select-all" />
+          <span class="custom-checkbox"></span>
+          <span class="select-all-text">Selecionar todos</span>
+        </label>
+        <span id="counter" class="counter">0 selecionados</span>
+      </div>
+      <div id="products" class="products-scroll"></div>
+    </div>
+
+    <div id="actions" class="actions" style="display:none;">
+      <button id="btn-print" class="btn-primary" disabled>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 1h8v3H4V1zm-1 4a2 2 0 0 0-2 2v4h3v3h8v-3h3V7a2 2 0 0 0-2-2H3zm1 6H3V9h1v2zm7 2H5v-3h6v3zm2-4a1 1 0 1 1 0-2 1 1 0 0 1 0 2z" fill="currentColor"/>
+        </svg>
+        Imprimir Selecionados
+      </button>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
