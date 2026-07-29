@@ -71,6 +71,13 @@
       else if (ctx.user && ctx.user.name) userName = ctx.user.name;
       else if (ctx.app && ctx.app.user && ctx.app.user.name) userName = ctx.app.user.name;
 
+      // Extract master account userId (pageProps.user.userId is always the account owner,
+      // even when a collaborator is logged in)
+      let masterUserId = '';
+      if (ctx.appProps && ctx.appProps.pageProps && ctx.appProps.pageProps.user && ctx.appProps.pageProps.user.userId) {
+        masterUserId = String(ctx.appProps.pageProps.user.userId);
+      }
+
       // Extract inbound ID from URL
       let inboundId = '';
       const urlMatch = window.location.pathname.match(/\/inbounds\/(\d+)/);
@@ -80,7 +87,7 @@
       let scheduledDate = findKey(ctx, 'date') || findKey(ctx, 'scheduled_date') || findKey(ctx, 'appointment') || '';
       if (typeof scheduledDate === 'object') scheduledDate = ''; // avoid printing object object
 
-      const header = { userName, inboundId, scheduledDate: String(scheduledDate) };
+      const header = { userName, masterUserId, inboundId, scheduledDate: String(scheduledDate) };
       console.log('[ML Full Print] Header data:', header);
 
       // Debug log
@@ -218,6 +225,28 @@
     return { products, header: { userName: '', inboundId: '', scheduledDate: '' } };
   }
 
+  /**
+   * Fetches the master account nickname via the background service worker.
+   * Content scripts can't fetch cross-origin APIs directly (CORS),
+   * so we route through the background script which has full host_permissions.
+   */
+  async function fetchMasterNickname(userId) {
+    try {
+      console.log('[ML Full Print] Requesting master nickname for userId:', userId);
+      const response = await chrome.runtime.sendMessage({
+        action: 'fetchUserNickname',
+        userId: userId,
+      });
+      if (response && response.nickname) {
+        console.log('[ML Full Print] Master account nickname:', response.nickname);
+        return response.nickname;
+      }
+    } catch (e) {
+      console.error('[ML Full Print] Failed to fetch master nickname:', e);
+    }
+    return null;
+  }
+
   async function enrichHeaderData(header) {
     if (!header.inboundId) {
       const urlMatch = window.location.pathname.match(/\/inbounds\/(\d+)/);
@@ -225,7 +254,17 @@
     }
     if (!header.inboundId) return;
 
-    // 1. Try to find user name in the current page HTML via regex
+    // 1. Fetch the master account nickname from the ML API
+    //    This is the most reliable way to get the correct name,
+    //    especially when a collaborator is logged in.
+    if (header.masterUserId) {
+      const masterNick = await fetchMasterNickname(header.masterUserId);
+      if (masterNick) {
+        header.userName = masterNick;
+      }
+    }
+
+    // 2. Fallback: Try to find user name in the current page HTML via regex
     if (!header.userName) {
       const html = document.documentElement.innerHTML;
       const nickMatch = html.match(/["']?nickname["']?\s*:\s*["']([^"']+)["']/i);
@@ -236,13 +275,13 @@
       }
     }
 
-    // 2. Fetch the summary page to get the scheduled date
+    // 3. Fetch the summary page to get the scheduled date
     try {
       console.log('[ML Full Print] Fetching inbound summary for date/user...');
       const res = await fetch(`/shipping/inbounds/${header.inboundId}/hub-v2`);
       const text = await res.text();
 
-      // Fallback user name
+      // Fallback user name (only if still empty)
       if (!header.userName) {
         const nm = text.match(/["']?nickname["']?\s*:\s*["']([^"']+)["']/i);
         if (nm) header.userName = nm[1];
@@ -274,12 +313,6 @@
       if (!header.scheduledDate) {
         const dateMatch = text.match(/["'](?:scheduled_date|appointment_date|date|reservation_date|time_window)["']\s*:\s*["']([^"']+)["']/i);
         if (dateMatch) header.scheduledDate = dateMatch[1];
-      }
-
-      // DEBUG: Log all date-like fields found in the summary page to help us identify the correct one
-      const allDateFields = text.match(/"[^"]*(?:date|time|appointment|schedule)[^"]*"\s*:\s*"[^"]+"/gi);
-      if (allDateFields) {
-        console.log('[ML Full Print] Date fields found in summary page (first 20):', allDateFields.slice(0, 20));
       }
 
       // Format date if it's an ISO string
@@ -346,9 +379,15 @@
         alert('Nenhum produto encontrado na página.');
         return;
       }
-      // Save to storage and open print page (same as popup)
-      chrome.storage.local.set({ mlFullPrintData: result.products, mlFullHeaderData: result.header }, () => {
-        chrome.runtime.sendMessage({ action: 'openPrintPage' });
+      // Check for configured vendor name and override if available
+      chrome.storage.sync.get(['mlFullVendorName'], (syncResult) => {
+        if (syncResult.mlFullVendorName) {
+          result.header.userName = syncResult.mlFullVendorName;
+        }
+        // Save to storage and open print page (same as popup)
+        chrome.storage.local.set({ mlFullPrintData: result.products, mlFullHeaderData: result.header }, () => {
+          chrome.runtime.sendMessage({ action: 'openPrintPage' });
+        });
       });
     });
     document.body.appendChild(fab);

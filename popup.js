@@ -21,10 +21,27 @@
   const selectAllCheckbox = document.getElementById('select-all');
   const counterSpan = document.getElementById('counter');
   const btnPrint = document.getElementById('btn-print');
+  const vendorNameInput = document.getElementById('vendor-name');
+  const btnSaveVendor = document.getElementById('btn-save-vendor');
 
   let allProducts = [];
   let headerData = {};
   let selectedSet = new Set();
+
+  // ─── Vendor Name Config ───
+  chrome.storage.sync.get(['mlFullVendorName'], (result) => {
+    if (result.mlFullVendorName) {
+      vendorNameInput.value = result.mlFullVendorName;
+    }
+  });
+
+  btnSaveVendor.addEventListener('click', () => {
+    const name = vendorNameInput.value.trim();
+    chrome.storage.sync.set({ mlFullVendorName: name }, () => {
+      btnSaveVendor.textContent = '✅';
+      setTimeout(() => { btnSaveVendor.textContent = '💾'; }, 1500);
+    });
+  });
 
   // ─── Init ───
   init();
@@ -239,8 +256,15 @@
       return;
     }
 
+    // Override userName with configured vendor name if available
+    const finalHeader = Object.assign({}, headerData);
+    const vendorName = vendorNameInput.value.trim();
+    if (vendorName) {
+      finalHeader.userName = vendorName;
+    }
+
     // Store products for the print page to read
-    chrome.storage.local.set({ mlFullPrintData: productsToPrint, mlFullHeaderData: headerData }, () => {
+    chrome.storage.local.set({ mlFullPrintData: productsToPrint, mlFullHeaderData: finalHeader }, () => {
       // Open the print page as a new tab
       chrome.tabs.create({
         url: chrome.runtime.getURL('print.html'),

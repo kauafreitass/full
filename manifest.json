@@ -4,6 +4,7 @@
   "description": "Seleciona os cards de produtos da página de etiquetagem do Mercado Livre e gera uma página para impressão.",
   "version": "1.2.0",
   "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["*://api.mercadolibre.com/*"],
   "background": {
     "service_worker": "background.js"
   },

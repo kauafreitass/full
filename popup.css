@@ -54,6 +54,64 @@ body {
   margin-left: 34px;
 }
 
+/* Vendor Config */
+.vendor-config {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  background: #fff;
+  border-bottom: 1px solid #eee;
+}
+
+.vendor-config label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #555;
+  white-space: nowrap;
+}
+
+.vendor-input-wrap {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+}
+
+.vendor-input-wrap input {
+  flex: 1;
+  padding: 5px 8px;
+  font-size: 12px;
+  font-family: 'Inter', sans-serif;
+  border: 1.5px solid #ddd;
+  border-radius: 5px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.vendor-input-wrap input:focus {
+  border-color: #3483FA;
+}
+
+.btn-save-vendor {
+  padding: 4px 8px;
+  background: #e8f5e9;
+  border: 1.5px solid #a5d6a7;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.15s;
+  line-height: 1;
+}
+
+.btn-save-vendor:hover {
+  background: #c8e6c9;
+}
+
+.btn-save-vendor.saved {
+  background: #2e7d32;
+  border-color: #2e7d32;
+}
+
 /* Status */
 .status-container {
   padding: 20px 18px;
